@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#317EFB" />
+    <title>Wonderland's train timetable</title>
+    <link rel="preconnect" href="https://maxcdn.bootstrapcdn.com" />
+    <link rel="preconnect" href="https://127.0.0.1:3000" />
+    <link rel="preload" href="./fonts/icomoon.ttf?4u7vvt" as="font" crossorigin/>
+    <link rel="apple-touch-icon" sizes="180*180" href="./images/icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./images/icons/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./images/icons/favicon-16x16.png" />
+    <link rel="manifest" href="./images/icons/site.webmanifest" />
+    <link rel="stylesheet" href="./css/styles.scss" />
+    <link rel="preload" href="./css/bootstrap-datetimepicker.css" as="style" onload="this.rel='stylesheet'" />
+    <link rel="stylesheet" href="./css/print-styles.css" media="print" />
+    
+    
+    <link rel="preload" href="./css/iconmoon.css" as="style" onload="this.rel='stylesheet'" />
+
+    <style>
+      html,
+      body {
+        height: 100%;
+        min-height: 100vh;
+        font-family: '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', Helvetica, Arial, sans-serif,
+          'Apple Color Emoji', 'Segoe UI Emoji';
+        font-weight: 400;
+        font-style: normal;
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .main {
+        flex: 1;
+      }
+
+      .bd-footer {
+        font-size: 85%;
+        text-align: center;
+        background-color: #f7f7f7;
+      }
+
+      .bd-footer-links {
+        padding-left: 0;
+        margin-bottom: 1rem;
+      }
+
+      .bd-footer-links li {
+        display: inline-block;
+      }
+
+      .bd-footer-links li + li {
+        margin-left: 1rem;
+      }
+
+      .bd-footer a {
+        font-weight: 500;
+        color: #495057;
+      }
+
+      .bd-footer p {
+        margin-bottom: 0;
+      }
+
+      @media (min-width: 576px) {
+        .bd-footer {
+          text-align: left;
+        }
+      }
+
+      /*Home*/
+      .time-table-header {
+        padding: 0 1em;
+        max-height: 500px;
+        overflow: hidden;
+      }
+
+      .time-table-header img {
+        width: 100%;
+      }
+
+      .card-tall {
+        height: 100%;
+      }
+
+      .search-bar {
+        border-radius: 10px;
+        background: #fff;
+        box-shadow: 0 0 1rem rgba(0, 0, 0, 0.15);
+      }
+
+      .search-bar .logo {
+        vertical-align: middle;
+      }
+
+      .search-bar .city-toggle label {
+        border-radius: 10px;
+      }
+
+      .search-bar .btn-search {
+        background-color: lightgray;
+        border-radius: 10px;
+      }
+
+      .search-bar .row {
+        align-items: center;
+      }
+
+      input.error,
+      select.error {
+        box-shadow: maroon;
+      }
+
+      .time-table td {
+        border-left: 1px solid rgba(0, 0, 0, 0.15);
+        flex-shrink: 1;
+        flex-grow: 1;
+        flex-basis: 0;
+        padding-top: 5px;
+        text-align: center;
+      }
+
+      .time-table .row-header {
+        color: rgba(0, 0, 0, 0.8);
+        flex-grow: 0;
+        flex-shrink: 0;
+        padding-left: 49px;
+        position: relative;
+        width: 24.6%;
+      }
+
+      .time-table .row-header:before {
+        background-color: #02c39a;
+        content: '';
+        display: block;
+        height: 100%;
+        left: 34px;
+        position: absolute;
+        top: 0;
+        width: 3px;
+      }
+
+      .time-table .row-header.light-green:before {
+        background-color: #e36414;
+      }
+
+      .time-table .row-header.green:before {
+        background-color: #9a031e;
+      }
+
+      .time-table .row-header.blue:before {
+        background-color: #5f0f40;
+      }
+
+      .time-table tr:first-child .row-header:before {
+        height: 50%;
+        top: 50%;
+      }
+
+      .time-table tr:last-child .row-header:before {
+        height: 50%;
+      }
+
+      .time-table .row-header:after {
+        background-color: #fff;
+        box-sizing: border-box;
+        border: solid 3px #b8bedd;
+        border-radius: 10px;
+        content: '';
+        display: block;
+        left: 31px;
+        position: absolute;
+        top: 40%;
+        height: 10px;
+        width: 10px;
+      }
+
+      @keyframes loading {
+        40% {
+          background-position: 100% 0;
+        }
+        100% {
+          background-position: 100% 0;
+        }
+      }
+
+      .loading .bar {
+        background-color: #e7e7e7;
+        height: 14px;
+        border-radius: 7px;
+        width: 80%;
+      }
+
+      /*
+  Disruptions
+*/
+      .color-options > option.blue:before {
+        background-color: #02c39a;
+        content: '';
+        display: block;
+        height: 100%;
+        left: 34px;
+        position: absolute;
+        top: 0;
+        width: 3px;
+      }
+
+      .card .box-shadow {
+        box-shadow: rgb(186, 166, 186) 8px 8px 8px -5px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <noscript>
+      <h1>Welcome to the wonderland train timetable</h1>
+      <div>
+        ⚠️ You need JavaScript to be able to use this page.
+      </div>
+    </noscript>
+    <header id="header_container"></header>
+
+    <main id="page_container" class="bd-content p-4 main">
+      <article>Loading....</article>
+    </main>
+
+    <footer id="footer_container" class="bd-footer text-muted"></footer>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        const x = './sw.js';
+        navigator.serviceWorker
+          .register(x)
+          .then(function (registration) {
+            console.log('Registration successful, scope is:', registration.scope);
+          })
+          .catch(function (error) {
+            console.log('Service worker registration failed, error:', error);
+          });
+      }
+    </script>
+
+    <script type="module" src="./app.js" defer></script>
+    <noscript id="deferred-styles">
+      <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm" crossorigin="anonymous">
+    </noscript>  
+    <script>
+      var loadDeferredStyles = function() {
+        var addStylesNode = document.getElementById("deferred-styles");
+        var replacement = document.createElement("div");
+        replacement.innerHTML = addStylesNode.textContent;
+        document.body.appendChild(replacement)
+        addStylesNode.parentElement.removeChild(addStylesNode);
+      };
+      var raf = window.requestAnimationFrame || window.mozRequestAnimationFrame ||
+          window.webkitRequestAnimationFrame || window.msRequestAnimationFrame;
+      if (raf) raf(function() { window.setTimeout(loadDeferredStyles, 0); });
+      else window.addEventListener('load', loadDeferredStyles);
+    </script>
+  </body>
+</html>

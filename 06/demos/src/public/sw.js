@@ -1,0 +1,54 @@
+var version = 'v1::';
+
+self.addEventListener('install', function (event) {
+  console.log('WORKER: install event in progress.');
+});
+
+self.addEventListener('fetch', function (event) {
+  // Check if the current request is 2G or slow 2G
+  if (/\slow-2g|2g/.test(navigator.connection.effectiveType)) {
+    // Check if the request is for an image
+    if (/\.jpg$|.png$|.gif$|.webp$/.test(event.request.url)) {
+      // Return no images
+      event.respondWith(
+        fetch('images/placeholder.svg', {
+          mode: 'no-cors',
+        })
+      );
+    }
+  }
+});
+
+self.addEventListener('activate', function (event) {
+  /* Just like with the install event, event.waitUntil blocks activate on a promise.
+     Activation will fail unless the promise is fulfilled.
+  */
+  console.log('WORKER: activate event in progress.');
+
+  event.waitUntil(
+    caches
+      /* This method returns a promise which will resolve to an array of available
+         cache keys.
+      */
+      .keys()
+      .then(function (keys) {
+        // We return a promise that settles when all outdated caches are deleted.
+        return Promise.all(
+          keys
+            .filter(function (key) {
+              // Filter by keys that don't start with the latest version prefix.
+              return !key.startsWith(version);
+            })
+            .map(function (key) {
+              /* Return a promise that's fulfilled
+                 when each outdated cache is deleted.
+              */
+              return caches.delete(key);
+            })
+        );
+      })
+      .then(function () {
+        console.log('WORKER: activate completed.');
+      })
+  );
+});
